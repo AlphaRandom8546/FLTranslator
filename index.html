@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furry Language Translator</title>
+    <link rel="icon" href="./webicon.png">
+
+    <style>
+        @font-face {
+            font-family: "PD";
+            src: url("./_fonts/PlayfairDisplay/Regular.ttf");
+        }
+        @font-face {
+            font-family: "SP";
+            src: url("./_fonts/Spinnaker/Spinnaker-Regular.ttf");
+            /* src: url("./_fonts/Oracle/OracleSans-SBd.ttf");
+            src: url("./_fonts/Oracle/OracleSans-SBd.woff2"); */
+        }
+        @font-face {
+            font-family: "ALHP";
+            src: url("./_fonts/ALHP/AlibabaPuHuiTi-3-55-RegularL3.ttf");
+        }
+
+        ::selection {
+            color: white;
+            background-color: black;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: SP, ALHP;
+        }
+        
+        body {
+            margin: 0px;
+            padding: 0px;
+            background: url("./BG.png") no-repeat center center;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: "Spinnaker";
+            overflow: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 5px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            font-family: SP;
+        }
+        
+        header {
+            background: rgba(0, 0, 0, .78);
+            padding: 25px;
+            text-align: left;
+            color: white;
+            font-family: SP;
+        }
+        
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        strong {
+            font-family: SP;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            font-family: SP;
+            opacity: 0.9;
+        }
+        
+        .translator {
+            padding: 30px;
+        }
+        
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+        
+        .mode-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            font-family: SP;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: #f0f0f0;
+        }
+
+        .mode-btn:hover {
+            box-shadow: 0px 2px 6px 1px rgba(0, 0, 0, 0.2);
+        }
+        
+        .mode-btn.active {
+            background: rgba(0, 0, 0, .78);
+            color: white;
+        }
+        
+        .input-section, .output-section {
+            font-family: SP;
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-family: SP;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            resize: none;
+            font-size: 15px;
+            font-family: SP, ALHP;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        textarea:hover {
+            box-shadow: 0px 2px 6px 1px rgba(0, 0, 0, 0.2);
+        }
+        
+        textarea:focus {
+            border-color: rgba(0, 0, 0, .78);
+            outline: none;
+        }
+        
+        .output {
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            font-size: 15px;
+            font-family: SP, ALHP;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 15px;
+            font-family: SP, ALHP;
+            color: #666;
+            transition: box-shadow 0.3s ease;
+            text-align: center;
+        }
+
+        .info:hover {
+            box-shadow: 0px 2px 6px 1px rgba(0, 0, 0, 0.2);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+            background-color: #f9f9f9;
+        }
+
+        italic {
+            font-style: italic;
+            font-family: ALHP;
+        }
+
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 600px) {
+            textarea, .output {
+                height: 120px;
+            }
+            
+            .mode-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .mode-btn {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Furry Live Translator</h1>
+            <div class="subtitle">Just type and it'll translate, no need to click any button.</div>
+        </header>
+        
+        <div class="translator">
+            <div class="mode-selector">
+                <button class="mode-btn active" id="encode-mode">Human to Furry</button>
+                <button class="mode-btn" id="decode-mode">Furry to Human</button>
+            </div>
+            
+            <div class="input-section">
+                <label for="input-text">Pre</label>
+                <textarea id="input-text" placeholder="Enter Text"></textarea>
+            </div>
+            
+            <div class="output-section">
+                <label for="output-text">Result</label>
+                <div id="output-text" class="output">Translation result</div>
+            </div>
+            
+            <div class="info">
+                <p><italic>呜啊啊嗷嗷啊~嗷啊啊嗷呜嗷嗷啊嗷~啊嗷嗷啊啊呜嗷嗷~呜啊呜啊~啊呜~呜呜呜~嗷呜啊啊啊嗷嗷嗷~啊</italic></p>
+            </div>
+        </div>
+        
+        <footer>
+            <p><a href="https://github.com/AlphaRandom8546/FLTranslator">Github</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // 兽语字符定义
+        const bd = ['嗷', '呜', '啊', '~'];
+        
+        // 字符串转十六进制
+        function str2hex(text) {
+            let ret = "";
+            for (let x of text) {
+                let charHexStr = x.charCodeAt(0).toString(16);
+                // 确保是4位十六进制数
+                while (charHexStr.length < 4) {
+                    charHexStr = "0" + charHexStr;
+                }
+                ret += charHexStr;
+            }
+            return ret;
+        }
+        
+        // 十六进制转字符串
+        function hex2str(text) {
+            let ret = "";
+            for (let i = 0; i < text.length; i += 4) {
+                const unicodeHexStr = text.substr(i, 4);
+                const charCode = parseInt(unicodeHexStr, 16);
+                ret += String.fromCharCode(charCode);
+            }
+            return ret;
+        }
+        
+        // 转换为兽语
+        function toBeast(rawStr) {
+            if (!rawStr) return "";
+            
+            const tfArray = Array.from(str2hex(rawStr));
+            let beast = "";
+            let n = 0;
+            
+            for (let x of tfArray) {
+                let k = parseInt(x, 16) + n % 16;
+                if (k >= 16) {
+                    k -= 16;
+                }
+                beast += bd[Math.floor(k / 4)] + bd[k % 4];
+                n++;
+            }
+            
+            return "~呜嗷" + beast + "啊";
+        }
+        
+        // 从兽语解码
+        function fromBeast(decoratedBeastStr) {
+            if (!decoratedBeastStr) return "";
+            
+            // 检查是否是有效的兽语编码
+            // if (!decoratedBeastStr.startsWith("~呜嗷") || !decoratedBeastStr.endsWith("啊")) {
+            //     return "Invalid Code!";
+            // }
+            
+            const beastStr = decoratedBeastStr.substring(3, decoratedBeastStr.length - 1);
+            const beastCharArr = Array.from(beastStr);
+            
+            // if (beastCharArr.length % 2 !== 0) {
+            //     return "Invalid Code!";
+            // }
+            
+            let unicodeHexStr = "";
+            
+            for (let i = 0; i < beastCharArr.length; i += 2) {
+                const char1 = beastCharArr[i];
+                const char2 = beastCharArr[i + 1];
+                
+                // if (!bd.includes(char1) || !bd.includes(char2)) {
+                //     return "Invalid Code!";
+                // }
+                
+                const pos1 = bd.indexOf(char1);
+                const pos2 = bd.indexOf(char2);
+                let k = (pos1 * 4 + pos2) - (Math.floor(i / 2) % 16);
+                
+                if (k < 0) {
+                    k += 16;
+                }
+                
+                unicodeHexStr += k.toString(16);
+            }
+            
+            return hex2str(unicodeHexStr);
+        }
+        
+        // DOM操作
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputText = document.getElementById('input-text');
+            const outputText = document.getElementById('output-text');
+            const encodeModeBtn = document.getElementById('encode-mode');
+            const decodeModeBtn = document.getElementById('decode-mode');
+            
+            let isEncodeMode = true;
+            
+            // 切换模式
+            encodeModeBtn.addEventListener('click', function() {
+                isEncodeMode = true;
+                encodeModeBtn.classList.add('active');
+                decodeModeBtn.classList.remove('active');
+                inputText.placeholder = "Enter Human Language";
+                translate();
+            });
+            
+            decodeModeBtn.addEventListener('click', function() {
+                isEncodeMode = false;
+                decodeModeBtn.classList.add('active');
+                encodeModeBtn.classList.remove('active');
+                inputText.placeholder = "Enter Furry Language";
+                translate();
+            });
+            
+            // 翻译函数
+            function translate() {
+                const input = inputText.value;
+                
+                if (!input) {
+                    outputText.textContent = "";
+                    return;
+                }
+                
+                try {
+                    if (isEncodeMode) {
+                        outputText.textContent = toBeast(input);
+                    } else {
+                        outputText.textContent = fromBeast(input);
+                    }
+                } catch (e) {
+                    outputText.textContent = "ERROR: " + e.message;
+                }
+            }
+            
+            // 监听输入事件
+            inputText.addEventListener('input', translate);
+            
+            // 初始示例
+            inputText.placeholder = "Enter Human Language";
+            inputText.value = "";
+            translate();
+        });
+    </script>
+</body>
+</html>
